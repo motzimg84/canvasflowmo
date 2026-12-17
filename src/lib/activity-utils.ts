@@ -38,6 +38,10 @@
    let isOverdue = false;
    let daysOverdue = 0;
    let state: AlarmState = 'normal';
+    // Completed activities never auto-grow; preserve their recorded end boundary.
+    if (activity.status === 'finished') {
+      visualEndDate = startOfDay(new Date(activity.completed_at || activity.updated_at || activity.start_date));
+    }
    
    if (activity.status === 'doing') {
      // Critical alarm: overdue (planned end date has passed and has duration)

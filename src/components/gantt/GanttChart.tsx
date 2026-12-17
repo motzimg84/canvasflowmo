@@ -19,6 +19,7 @@ interface GanttChartProps {
   activities: Activity[];
   projects: Project[];
   onEditActivity?: (activity: Activity) => void;
+  showCompleted?: boolean;
 }
 
 type ViewMode = 'day' | 'week' | 'month';
@@ -74,7 +75,7 @@ function calculateWidth(start: Date, end: Date, mode: ViewMode): number {
 
 // --- Component ---
 
-export const GanttChart = ({ activities, projects, onEditActivity }: GanttChartProps) => {
+export const GanttChart = ({ activities, projects, onEditActivity, showCompleted = false }: GanttChartProps) => {
   const { t } = useLanguage();
   const isMobile = useIsMobile();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -83,12 +84,12 @@ export const GanttChart = ({ activities, projects, onEditActivity }: GanttChartP
   const [isFullscreen, setIsFullscreen] = useState(false);
   
 
-  const doingActivities = activities.filter(a => a.status === 'doing');
+  const chartActivities = useMemo(() => activities.filter(a => a.status === 'doing' || (showCompleted && a.status === 'finished')), [activities, showCompleted]);
 
   const { startDate, columns, todayPosition } = useMemo(() => {
     const today = startOfDay(new Date());
 
-    if (doingActivities.length === 0) {
+    if (chartActivities.length === 0) {
       const defaultStart = addDays(today, -14);
       const defaultEnd = addDays(today, 14);
       return {
@@ -98,10 +99,9 @@ export const GanttChart = ({ activities, projects, onEditActivity }: GanttChartP
       };
     }
 
-    const allDates = doingActivities.flatMap(activity => {
+    const allDates = chartActivities.flatMap(activity => {
       const start = startOfDay(new Date(activity.start_date));
-      const plannedEnd = activity.duration_days ? addDays(start, activity.duration_days) : today;
-      const visualEnd = (activity.duration_days && today > plannedEnd) ? today : plannedEnd;
+      const visualEnd = calculateActivityAlarm(activity).visualEndDate;
       return [start, visualEnd];
     });
 
@@ -128,7 +128,7 @@ export const GanttChart = ({ activities, projects, onEditActivity }: GanttChartP
       columns: generateColumns(chartStart, chartEnd, viewMode),
       todayPosition: calculatePosition(today, chartStart, viewMode),
     };
-  }, [doingActivities, viewMode]);
+  }, [chartActivities, viewMode]);
 
   // Smooth scroll to center today
   const scrollToToday = useCallback((smooth = true) => {
@@ -239,9 +239,9 @@ export const GanttChart = ({ activities, projects, onEditActivity }: GanttChartP
           <CardContent className={cn(isFullscreen && 'flex-1 overflow-hidden')}>
 
 
-            {doingActivities.length === 0 ? (
+            {chartActivities.length === 0 ? (
               <div className="flex items-center justify-center h-40 text-muted-foreground">
-                {t.noDoingActivities}
+                {showCompleted ? t.noActivities : t.noDoingActivities}
               </div>
             ) : (
               <div
@@ -253,7 +253,7 @@ export const GanttChart = ({ activities, projects, onEditActivity }: GanttChartP
                 }}
               >
                 {/* Full grid: labels column + timeline columns */}
-                <div style={{ width: LABEL_WIDTH + totalWidth, minHeight: HEADER_HEIGHT + doingActivities.length * ROW_HEIGHT + 16 }}>
+                <div style={{ width: LABEL_WIDTH + totalWidth, minHeight: HEADER_HEIGHT + chartActivities.length * ROW_HEIGHT + 16 }}>
 
                   {/* ── Sticky Date Header Row ── */}
                   <div className="flex sticky top-0 z-30 bg-card" style={{ height: HEADER_HEIGHT }}>
@@ -309,7 +309,7 @@ export const GanttChart = ({ activities, projects, onEditActivity }: GanttChartP
 
                     {/* Activity rows */}
                     <div className="pt-2">
-                      {doingActivities.map(activity => {
+                      {chartActivities.map(activity => {
                         const activityStart = startOfDay(new Date(activity.start_date));
                         const alarmInfo = calculateActivityAlarm(activity);
                         const isOverdue = alarmInfo.isOverdue;
@@ -355,6 +355,10 @@ export const GanttChart = ({ activities, projects, onEditActivity }: GanttChartP
                                     backgroundColor: getProjectColor(activity.project_id),
                                   }}
                                   onClick={() => onEditActivity?.(activity)}
+                                  role="button"
+                                  tabIndex={0}
+                                  aria-label={`${fullLabel} (${activity.status === 'finished' ? t.finished : t.doing})`}
+                                  onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onEditActivity?.(activity); } }}
                                 >
                                   <div
                                     className="absolute inset-y-0 left-0 rounded-l-md transition-all"
@@ -374,6 +378,9 @@ export const GanttChart = ({ activities, projects, onEditActivity }: GanttChartP
                                 className={cn(isOverdue && 'bg-destructive text-destructive-foreground border-destructive')}
                               >
                                 <p className="font-medium">{fullLabel}</p>
+                                {activity.status === 'finished' && (
+                                  <p className="text-sm">{t.completedAt}: {format(visualEnd, 'PP')}</p>
+                                )}
                                 {isOverdue && (
                                   <p className="text-sm">{t.daysOverdue.replace('{count}', String(daysOverdue))}</p>
                                 )}

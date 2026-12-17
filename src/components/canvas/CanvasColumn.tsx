@@ -19,6 +19,7 @@ interface CanvasColumnProps {
   onDeleteActivity: (id: string) => void;
   emptyMessage: string;
   className?: string;
+  headerAction?: React.ReactNode;
 }
 
 export const CanvasColumn = ({
@@ -32,6 +33,7 @@ export const CanvasColumn = ({
   onDeleteActivity,
   emptyMessage,
   className,
+  headerAction,
 }: CanvasColumnProps) => {
   const getProjectForActivity = (activity: Activity) => {
     return projects.find(p => p.id === activity.project_id);
@@ -44,7 +46,7 @@ export const CanvasColumn = ({
   };
 
   return (
-    <div className={cn(
+    <div data-testid={`board-column-${status}`} className={cn(
       'flex flex-col bg-card rounded-lg border shadow-sm overflow-hidden',
       statusColors[status],
       'border-t-4',
@@ -57,6 +59,7 @@ export const CanvasColumn = ({
             {activities.length}
           </span>
         </div>
+        {headerAction}
         {onAddActivity && (
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onAddActivity}>
             <Plus className="h-4 w-4" />

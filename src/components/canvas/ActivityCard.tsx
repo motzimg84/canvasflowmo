@@ -101,6 +101,7 @@ export const ActivityCard = ({
               <Button 
                 variant="ghost" 
                 size="icon" 
+                aria-label={`${t.edit}: ${activity.title}`}
                 className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 <MoreHorizontal className="h-4 w-4" />
@@ -147,6 +148,9 @@ export const ActivityCard = ({
             </div>
           )}
         </div>
+        {activity.status === 'finished' && activity.completed_at && (
+          <p className="mt-2 text-xs text-muted-foreground">{t.completedAt}: {format(new Date(activity.completed_at), 'PP')}</p>
+        )}
         
         {daysInfo && (
           <div className={cn(

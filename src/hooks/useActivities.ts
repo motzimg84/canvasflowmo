@@ -20,6 +20,7 @@ export interface Activity {
   user_id: string;
   created_at: string;
   updated_at: string;
+  completed_at: string | null;
 }
 
 export const useActivities = () => {
@@ -131,19 +132,7 @@ export const useActivities = () => {
       progress?: number | null;
       notes?: string | null;
     }) => {
-      // If moving to finished, delete the activity (per PRD rule)
-      if (status === 'finished') {
-        const { error } = await supabase
-          .from('activities')
-          .delete()
-          .eq('id', id);
-        
-        if (error) throw error;
-        toast.success(t.deleteMsg);
-        return null;
-      }
-
-      const updateData: Record<string, unknown> = {};
+      const updateData: Partial<Pick<Activity, 'title' | 'project_id' | 'status' | 'start_date' | 'duration_days' | 'progress' | 'notes'>> = {};
       if (title !== undefined) updateData.title = title;
       if (project_id !== undefined) updateData.project_id = project_id;
       if (status !== undefined) updateData.status = status;
@@ -187,11 +176,13 @@ export const useActivities = () => {
   // Computed activities by status
   const todoActivities = activities.filter(a => a.status === 'todo');
   const doingActivities = activities.filter(a => a.status === 'doing');
+  const finishedActivities = activities.filter(a => a.status === 'finished');
 
   return {
     activities,
     todoActivities,
     doingActivities,
+    finishedActivities,
     isLoading,
     createActivity,
     updateActivity,

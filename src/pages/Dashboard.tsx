@@ -1,7 +1,7 @@
 // PROJECT: CanvasFlow Pro
 // MODULE: Dashboard Page
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useProjects } from '@/hooks/useProjects';
@@ -14,7 +14,7 @@ import { AIChatSidebar } from '@/components/chat/AIChatSidebar';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Language, languageNames } from '@/lib/i18n';
-import { LogOut, Layers, Globe } from 'lucide-react';
+import { LogOut, Layers, Globe, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getRandomAvailableColor } from '@/lib/colors';
 import { sortActivities } from '@/lib/sorting';
 
@@ -22,11 +22,29 @@ const Dashboard = () => {
   const { signOut, user } = useAuth();
   const { language, setLanguage, t } = useLanguage();
   const { projects, usedColors, createProject, updateProject, deleteProject } = useProjects();
-  const { todoActivities, doingActivities, activities, createActivity, updateActivity, deleteActivity } = useActivities();
+  const { todoActivities, doingActivities, finishedActivities, activities, createActivity, updateActivity, deleteActivity } = useActivities();
   
   const [activityModalOpen, setActivityModalOpen] = useState(false);
   const [editingActivity, setEditingActivity] = useState<Activity | null>(null);
   const [activeProjectIds, setActiveProjectIds] = useState<Set<string>>(new Set());
+  const [showCompleted, setShowCompleted] = useState(false);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const [boardScroll, setBoardScroll] = useState(0);
+  const [boardMaxScroll, setBoardMaxScroll] = useState(0);
+
+  useEffect(() => {
+    const board = boardRef.current;
+    if (!board) return;
+    const sync = () => {
+      setBoardScroll(board.scrollLeft);
+      setBoardMaxScroll(Math.max(0, board.scrollWidth - board.clientWidth));
+    };
+    const observer = new ResizeObserver(sync);
+    observer.observe(board);
+    board.addEventListener('scroll', sync);
+    sync();
+    return () => { observer.disconnect(); board.removeEventListener('scroll', sync); };
+  }, []);
 
   const handleToggleProject = useCallback((projectId: string) => {
     setActiveProjectIds(prev => {
@@ -57,6 +75,7 @@ const Dashboard = () => {
   const privateLabel = t.privateActivity;
   const filteredTodoActivities = useMemo(() => sortActivities(filterByProjects(todoActivities), projects, privateLabel), [todoActivities, filterByProjects, projects, privateLabel]);
   const filteredDoingActivities = useMemo(() => sortActivities(filterByProjects(doingActivities), projects, privateLabel), [doingActivities, filterByProjects, projects, privateLabel]);
+  const filteredFinishedActivities = useMemo(() => sortActivities(filterByProjects(finishedActivities), projects, privateLabel), [finishedActivities, filterByProjects, projects, privateLabel]);
   const filteredActivities = useMemo(() => sortActivities(filterByProjects(activities), projects, privateLabel), [activities, filterByProjects, projects, privateLabel]);
 
   const handleMoveActivity = (id: string, status: 'todo' | 'doing' | 'finished') => {
@@ -145,9 +164,20 @@ const Dashboard = () => {
           </div>
 
           {/* Canvas */}
-          <div className="lg:col-span-3 space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="lg:col-span-3 min-w-0 space-y-6">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="icon" aria-label={t.previousColumns} disabled={boardScroll <= 1} onClick={() => boardRef.current?.scrollTo({ left: 0, behavior: 'smooth' })}>
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <input type="range" min={0} max={boardMaxScroll} value={boardScroll} aria-label={t.boardScroll} className="flex-1 min-w-0 accent-primary cursor-pointer" onChange={(event) => boardRef.current?.scrollTo({ left: Number(event.target.value) })} />
+                <Button variant="outline" size="icon" aria-label={t.nextColumns} disabled={boardScroll >= boardMaxScroll - 1} onClick={() => boardRef.current?.scrollTo({ left: boardMaxScroll, behavior: 'smooth' })}>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+              <div ref={boardRef} className="flex gap-4 overflow-x-auto items-stretch" data-testid="task-board">
               <CanvasColumn
+                className="min-w-0 shrink-0 basis-[calc((100%-1rem)/2)]"
                 title={t.todo}
                 status="todo"
                 activities={filteredTodoActivities}
@@ -159,6 +189,7 @@ const Dashboard = () => {
                 emptyMessage={t.noActivities}
               />
               <CanvasColumn
+                className="min-w-0 shrink-0 basis-[calc((100%-1rem)/2)]"
                 title={t.doing}
                 status="doing"
                 activities={filteredDoingActivities}
@@ -168,10 +199,23 @@ const Dashboard = () => {
                 onDeleteActivity={(id) => deleteActivity.mutate(id)}
                 emptyMessage={t.noActivities}
               />
+              <CanvasColumn
+                className="min-w-0 shrink-0 basis-[calc((100%-1rem)/2)]"
+                title={t.finished}
+                status="finished"
+                activities={filteredFinishedActivities}
+                projects={projects}
+                onMoveActivity={handleMoveActivity}
+                onEditActivity={(a) => { setEditingActivity(a); setActivityModalOpen(true); }}
+                onDeleteActivity={(id) => deleteActivity.mutate(id)}
+                emptyMessage={t.noActivities}
+                headerAction={<Button variant="outline" size="sm" className="h-7 px-2 text-xs" aria-pressed={showCompleted} title={t.ganttChart} onClick={() => setShowCompleted(prev => !prev)}>{showCompleted ? t.hideCompleted : t.showCompleted}</Button>}
+              />
+              </div>
             </div>
 
             {/* Gantt */}
-            <GanttChart activities={filteredActivities} projects={projects} onEditActivity={handleGanttEditActivity} />
+            <GanttChart activities={filteredActivities} projects={projects} showCompleted={showCompleted} onEditActivity={handleGanttEditActivity} />
           </div>
         </div>
       </main>

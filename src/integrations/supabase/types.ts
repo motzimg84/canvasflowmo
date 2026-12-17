@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       activities: {
         Row: {
+          completed_at: string | null
           created_at: string | null
           duration_days: number | null
           id: string
@@ -30,6 +31,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          completed_at?: string | null
           created_at?: string | null
           duration_days?: number | null
           id?: string
@@ -43,6 +45,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          completed_at?: string | null
           created_at?: string | null
           duration_days?: number | null
           id?: string
