@@ -175,7 +175,7 @@ const Dashboard = () => {
                   <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
-              <div ref={boardRef} className="flex gap-4 overflow-x-auto items-stretch" data-testid="task-board">
+              <div ref={boardRef} className="flex gap-4 overflow-x-auto items-stretch hide-scrollbar" data-testid="task-board">
               <CanvasColumn
                 className="min-w-0 shrink-0 basis-[calc((100%-1rem)/2)]"
                 title={t.todo}

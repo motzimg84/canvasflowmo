@@ -217,3 +217,13 @@ All colors MUST be HSL.
   0% { transform: translateX(0); }
   100% { transform: translateX(-100%); }
 }
+
+/* Board container: horizontal navigation is handled by the top scroll control */
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
