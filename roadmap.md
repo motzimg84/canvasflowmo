@@ -1,3 +1,5 @@
 # Current tasks
 
-All requested tasks are complete. Completion retention, frozen Gantt duration, visibility toggling, reopening, and two-column desktop/mobile layout were verified. All tests pass.
+- Implement the five-state, priority-ordered in-progress alarm engine.
+- Apply matching borders, indicators, and translated messages to cards and Gantt bars.
+- Add rule tests and verify the alarm states in the running app.

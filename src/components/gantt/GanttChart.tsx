@@ -11,9 +11,9 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { differenceInDays, addDays, format, startOfDay, min, max, startOfWeek, startOfMonth, endOfWeek, endOfMonth, addWeeks, addMonths } from 'date-fns';
-import { BarChart3, Calendar, CalendarDays, CalendarRange, Maximize2, Minimize2, Crosshair } from 'lucide-react';
+import { BarChart3, Calendar, CalendarDays, CalendarRange, Maximize2, Minimize2, Crosshair, Clock, AlertTriangle, Link2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { calculateActivityAlarm } from '@/lib/activity-utils';
+import { calculateActivityAlarm, getActivityAlarmLabel, getActivityAlarmMessage } from '@/lib/activity-utils';
 
 interface GanttChartProps {
   activities: Activity[];
@@ -29,7 +29,6 @@ const LABEL_WIDTH = 160;
 const HEADER_HEIGHT = 44;
 const ROW_HEIGHT = 32;
 const BAR_HEIGHT = 24;
-const MIN_BAR_WIDTH_FOR_TEXT = 60;
 
 // --- Helper functions (pure, no hooks) ---
 
@@ -311,16 +310,16 @@ export const GanttChart = ({ activities, projects, onEditActivity, showCompleted
                     <div className="pt-2">
                       {chartActivities.map(activity => {
                         const activityStart = startOfDay(new Date(activity.start_date));
-                        const alarmInfo = calculateActivityAlarm(activity);
-                        const isOverdue = alarmInfo.isOverdue;
-                        const daysOverdue = alarmInfo.daysOverdue;
+                        const alarmInfo = calculateActivityAlarm(activity, chartActivities);
+                        const alarmState = alarmInfo.state;
+                        const alarmLabel = getActivityAlarmLabel(alarmState, t);
+                        const alarmMessage = getActivityAlarmMessage(alarmInfo, t);
                         const visualEnd = alarmInfo.visualEndDate;
 
                         const barLeft = calculatePosition(activityStart, startDate, viewMode);
                         const barWidth = calculateWidth(activityStart, visualEnd, viewMode);
                         const progressPercent = activity.progress || 0;
                         const progressWidth = (progressPercent / 100) * barWidth;
-                        const showTextInside = barWidth >= MIN_BAR_WIDTH_FOR_TEXT;
 
                         const projectName = projects.find(p => p.id === activity.project_id)?.name;
                         const fullLabel = projectName ? `${projectName} - ${activity.title}` : activity.title;
@@ -343,21 +342,22 @@ export const GanttChart = ({ activities, projects, onEditActivity, showCompleted
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <div
-                                  className={cn(
-                                    'gantt-bar absolute rounded-md cursor-pointer transition-all hover:ring-2 hover:ring-primary/50 hover:ring-offset-1 overflow-hidden',
-                                    isOverdue && 'critical-alarm'
-                                  )}
+                                  className="gantt-bar absolute rounded-md cursor-pointer transition-all hover:ring-2 hover:ring-primary/50 hover:ring-offset-1"
+                                  data-testid={`gantt-bar-${activity.id}`}
+                                  data-alarm-state={alarmState}
                                   style={{
                                     left: LABEL_WIDTH + barLeft,
                                     top: (ROW_HEIGHT - BAR_HEIGHT) / 2,
                                     width: barWidth,
                                     height: BAR_HEIGHT,
                                     backgroundColor: getProjectColor(activity.project_id),
+                                    border: alarmInfo.color ? `2px ${alarmState === 'pending_closure' ? 'dotted' : alarmState === 'deviation' ? 'dashed' : 'solid'} ${alarmInfo.color}` : undefined,
+                                    boxShadow: alarmState === 'attention' ? `0 0 0 2px ${alarmInfo.color}44, 0 0 10px ${alarmInfo.color}88` : undefined,
                                   }}
                                   onClick={() => onEditActivity?.(activity)}
                                   role="button"
                                   tabIndex={0}
-                                  aria-label={`${fullLabel} (${activity.status === 'finished' ? t.finished : t.doing})`}
+                                  aria-label={`${fullLabel} (${activity.status === 'finished' ? t.finished : t.doing})${alarmLabel ? ` - ${alarmLabel}` : ''}`}
                                   onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onEditActivity?.(activity); } }}
                                 >
                                   <div
@@ -371,18 +371,36 @@ export const GanttChart = ({ activities, projects, onEditActivity, showCompleted
                                   <span className="absolute inset-0 flex items-center justify-center text-xs font-medium text-white z-10">
                                     {progressPercent}%
                                   </span>
+                                  {alarmState === 'attention' && (
+                                    <Clock className="absolute -right-5 top-1 h-3.5 w-3.5" style={{ color: alarmInfo.color || undefined }} aria-hidden="true" />
+                                  )}
+                                  {alarmState === 'deviation' && (
+                                    <AlertTriangle className="absolute -right-5 top-1 h-3.5 w-3.5" style={{ color: alarmInfo.color || undefined }} aria-hidden="true" />
+                                  )}
+                                  {alarmState === 'critical' && (
+                                    <span className="absolute left-full top-0.5 ml-1 rounded px-1 py-0.5 text-[8px] font-bold leading-none text-white whitespace-nowrap" style={{ backgroundColor: alarmInfo.color || undefined }}>
+                                      {t.criticalBadge}
+                                    </span>
+                                  )}
+                                  {alarmState === 'blocked' && (
+                                    <Link2 className="absolute -left-5 top-1 h-3.5 w-3.5" style={{ color: alarmInfo.color || undefined }} aria-hidden="true" />
+                                  )}
                                 </div>
                               </TooltipTrigger>
                               <TooltipContent
                                 side="top"
-                                className={cn(isOverdue && 'bg-destructive text-destructive-foreground border-destructive')}
+                                style={{ borderColor: alarmInfo.color || undefined }}
+                                data-testid={`gantt-tooltip-${activity.id}`}
                               >
                                 <p className="font-medium">{fullLabel}</p>
                                 {activity.status === 'finished' && (
                                   <p className="text-sm">{t.completedAt}: {format(visualEnd, 'PP')}</p>
                                 )}
-                                {isOverdue && (
-                                  <p className="text-sm">{t.daysOverdue.replace('{count}', String(daysOverdue))}</p>
+                                {alarmLabel && alarmMessage && (
+                                  <div className="mt-1 max-w-xs" data-testid={`gantt-alarm-${alarmState}`}>
+                                    <p className="text-sm font-semibold" style={{ color: alarmInfo.color || undefined }}>{alarmLabel}</p>
+                                    <p className="text-sm">{alarmMessage}</p>
+                                  </div>
                                 )}
                               </TooltipContent>
                             </Tooltip>

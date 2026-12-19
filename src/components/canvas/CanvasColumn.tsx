@@ -77,6 +77,7 @@ export const CanvasColumn = ({
             <ActivityCard
               key={activity.id}
               activity={activity}
+              activities={activities}
               project={getProjectForActivity(activity)}
               onMove={(newStatus) => onMoveActivity(activity.id, newStatus)}
               onEdit={() => onEditActivity(activity)}

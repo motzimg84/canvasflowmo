@@ -65,6 +65,17 @@ export interface Translations {
   overdueAlarm: string;
   startWarning: string;
   deleteMsg: string;
+  criticalRisk: string;
+  pendingClosure: string;
+  executionDeviation: string;
+  attentionWindow: string;
+  dependencyBlocked: string;
+  criticalBadge: string;
+  criticalRiskMessage: string;
+  pendingClosureMessage: string;
+  executionDeviationMessage: string;
+  attentionWindowMessage: string;
+  dependencyBlockedMessage: string;
   
   // Gantt
   ganttChart: string;
@@ -156,6 +167,17 @@ export const translations: Record<Language, Translations> = {
     overdueAlarm: "Critical Overdue!",
     startWarning: "Should have started",
     deleteMsg: "Activity completed.",
+    criticalRisk: "Critical Risk",
+    pendingClosure: "Pending Closure",
+    executionDeviation: "Execution Deviation",
+    attentionWindow: "Attention Window",
+    dependencyBlocked: "Dependency / Blocked",
+    criticalBadge: "CRITICAL",
+    criticalRiskMessage: "Critical deviation (+{count}) · Requires reassignment or blocker",
+    pendingClosureMessage: "100% complete · Pending closure/validation",
+    executionDeviationMessage: "Execution delay (+{count}) · Review scope or date",
+    attentionWindowMessage: "<=48h remaining · Prioritize next milestone",
+    dependencyBlockedMessage: "Waiting on dependency · No direct action today",
     ganttChart: "Gantt Chart",
     noDoingActivities: "No activities in progress to display",
     dayView: "Day",
@@ -239,6 +261,17 @@ export const translations: Record<Language, Translations> = {
     overdueAlarm: "¡Crítico: Vencido!",
     startWarning: "Debería haber iniciado",
     deleteMsg: "Actividad finalizada.",
+    criticalRisk: "Riesgo crítico",
+    pendingClosure: "Cierre pendiente",
+    executionDeviation: "Desvío de ejecución",
+    attentionWindow: "Ventana de atención",
+    dependencyBlocked: "Bloqueo / Dependencia",
+    criticalBadge: "CRÍTICO",
+    criticalRiskMessage: "Desvío crítico (+{count}) · Requiere reasignación o bloqueo",
+    pendingClosureMessage: "Listo al 100% · Pendiente de cierre/validación",
+    executionDeviationMessage: "Retraso de ejecución (+{count}) · Revisa alcance o fecha",
+    attentionWindowMessage: "Quedan <=48 h · Prioriza el siguiente hito",
+    dependencyBlockedMessage: "En espera de dependencia · Sin acción directa hoy",
     ganttChart: "Diagrama de Gantt",
     noDoingActivities: "Sin actividades en curso para mostrar",
     dayView: "Día",
@@ -322,6 +355,17 @@ export const translations: Record<Language, Translations> = {
     overdueAlarm: "Kritisch überfällig!",
     startWarning: "Hätte beginnen sollen",
     deleteMsg: "Aktivität abgeschlossen.",
+    criticalRisk: "Kritisches Risiko",
+    pendingClosure: "Abschluss ausstehend",
+    executionDeviation: "Ausführungsabweichung",
+    attentionWindow: "Aufmerksamkeitsfenster",
+    dependencyBlocked: "Abhängigkeit / Blockiert",
+    criticalBadge: "KRITISCH",
+    criticalRiskMessage: "Kritische Abweichung (+{count}) · Neuzuweisung oder Blocker-Klärung erforderlich",
+    pendingClosureMessage: "100 % abgeschlossen · Abschluss/Validierung ausstehend",
+    executionDeviationMessage: "Ausführungsverzögerung (+{count}) · Umfang oder Datum prüfen",
+    attentionWindowMessage: "<=48 h verbleibend · Nächsten Meilenstein priorisieren",
+    dependencyBlockedMessage: "Warten auf Abhängigkeit · Heute keine direkte Aktion",
     ganttChart: "Gantt-Diagramm",
     noDoingActivities: "Keine Aktivitäten in Arbeit anzuzeigen",
     dayView: "Tag",
@@ -405,6 +449,17 @@ export const translations: Record<Language, Translations> = {
     overdueAlarm: "En retard critique!",
     startWarning: "Aurait dû commencer",
     deleteMsg: "Activité terminée.",
+    criticalRisk: "Risque critique",
+    pendingClosure: "Clôture en attente",
+    executionDeviation: "Écart d’exécution",
+    attentionWindow: "Fenêtre d’attention",
+    dependencyBlocked: "Dépendance / Bloqué",
+    criticalBadge: "CRITIQUE",
+    criticalRiskMessage: "Écart critique (+{count}) · Réaffectation ou blocage requis",
+    pendingClosureMessage: "100 % terminé · Clôture/validation en attente",
+    executionDeviationMessage: "Retard d’exécution (+{count}) · Réviser le périmètre ou la date",
+    attentionWindowMessage: "<=48 h restantes · Prioriser le prochain jalon",
+    dependencyBlockedMessage: "En attente d’une dépendance · Aucune action directe aujourd’hui",
     ganttChart: "Diagramme de Gantt",
     noDoingActivities: "Aucune activité en cours à afficher",
     dayView: "Jour",
@@ -488,6 +543,17 @@ export const translations: Record<Language, Translations> = {
     overdueAlarm: "Critico: In ritardo!",
     startWarning: "Avrebbe dovuto iniziare",
     deleteMsg: "Attività completata.",
+    criticalRisk: "Rischio critico",
+    pendingClosure: "Chiusura in sospeso",
+    executionDeviation: "Deviazione di esecuzione",
+    attentionWindow: "Finestra di attenzione",
+    dependencyBlocked: "Dipendenza / Bloccato",
+    criticalBadge: "CRITICO",
+    criticalRiskMessage: "Deviazione critica (+{count}) · Richiede riassegnazione o gestione del blocco",
+    pendingClosureMessage: "Completato al 100% · Chiusura/validazione in sospeso",
+    executionDeviationMessage: "Ritardo di esecuzione (+{count}) · Rivedi ambito o data",
+    attentionWindowMessage: "<=48 h rimanenti · Dai priorità al prossimo traguardo",
+    dependencyBlockedMessage: "In attesa di una dipendenza · Nessuna azione diretta oggi",
     ganttChart: "Diagramma di Gantt",
     noDoingActivities: "Nessuna attività in corso da visualizzare",
     dayView: "Giorno",

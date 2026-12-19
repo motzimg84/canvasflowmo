@@ -17,13 +17,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { RichTextDisplay } from '@/components/ui/rich-text-editor';
-import { MoreHorizontal, ArrowRight, Calendar, Clock, AlertTriangle, ChevronDown, ChevronUp, FileText } from 'lucide-react';
+import { MoreHorizontal, ArrowRight, Calendar, Clock, AlertTriangle, ChevronDown, ChevronUp, FileText, CheckCircle2, Link2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { calculateActivityAlarm } from '@/lib/activity-utils';
+import { calculateActivityAlarm, getActivityAlarmLabel, getActivityAlarmMessage } from '@/lib/activity-utils';
 
 interface ActivityCardProps {
   activity: Activity;
+  activities?: Activity[];
   project?: Project;
   onMove: (status: 'todo' | 'doing' | 'finished') => void;
   onEdit: () => void;
@@ -32,6 +33,7 @@ interface ActivityCardProps {
 
 export const ActivityCard = ({
   activity,
+  activities = [],
   project,
   onMove,
   onEdit,
@@ -43,8 +45,17 @@ export const ActivityCard = ({
   const hasNotes = activity.notes && activity.notes !== '<p></p>';
 
   // Use shared alarm calculation (single source of truth)
-  const alarmInfo = calculateActivityAlarm(activity);
+  const alarmInfo = calculateActivityAlarm(activity, activities);
   const alarmState = alarmInfo.state;
+  const alarmLabel = getActivityAlarmLabel(alarmState, t);
+  const alarmMessage = getActivityAlarmMessage(alarmInfo, t);
+  const AlarmIcon = alarmState === 'pending_closure'
+    ? CheckCircle2
+    : alarmState === 'blocked'
+      ? Link2
+      : alarmState === 'attention'
+        ? Clock
+        : AlertTriangle;
   
   // Calculate days info for display
   const daysInfo = (() => {
@@ -54,11 +65,7 @@ export const ActivityCard = ({
       const daysLate = Math.floor((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
       return { label: t.startWarning, days: daysLate };
     }
-    
-    if (alarmState === 'critical' && alarmInfo.daysOverdue > 0) {
-      return { label: t.overdueAlarm, days: alarmInfo.daysOverdue };
-    }
-    
+
     return null;
   })();
 
@@ -66,12 +73,14 @@ export const ActivityCard = ({
     <Card
       className={cn(
         'group cursor-pointer transition-all hover:shadow-md',
-        alarmState === 'critical' && 'critical-alarm border-destructive',
         alarmState === 'ghost' && 'ghost-warning border-muted-foreground'
       )}
       style={{
+        borderWidth: alarmInfo.color ? 2 : undefined,
+        borderStyle: alarmState === 'pending_closure' ? 'dotted' : alarmState === 'deviation' ? 'dashed' : undefined,
+        borderColor: alarmInfo.color || undefined,
         borderLeftWidth: '4px',
-        borderLeftColor: project?.color || 'hsl(var(--border))',
+        borderLeftColor: alarmInfo.color || project?.color || 'hsl(var(--border))',
       }}
     >
       <CardContent className="p-3">
@@ -153,12 +162,24 @@ export const ActivityCard = ({
         )}
         
         {daysInfo && (
-          <div className={cn(
-            "flex items-center gap-1 mt-2 text-xs font-medium",
-            alarmState === 'critical' ? 'text-destructive' : 'text-muted-foreground'
-          )}>
+          <div className="flex items-center gap-1 mt-2 text-xs font-medium text-muted-foreground">
             <AlertTriangle className="h-3 w-3" />
             {daysInfo.label} (+{daysInfo.days} {t.daysLabel})
+          </div>
+        )}
+
+        {alarmMessage && alarmLabel && (
+          <div
+            className="flex items-start gap-1.5 mt-2 text-xs"
+            style={{ color: alarmInfo.color || undefined }}
+            title={alarmMessage}
+            data-testid={`activity-alarm-${alarmState}`}
+          >
+            <AlarmIcon className="h-3.5 w-3.5 mt-0.5 shrink-0" aria-hidden="true" />
+            <div>
+              <p className="font-semibold">{alarmLabel}</p>
+              <p className="leading-snug">{alarmMessage}</p>
+            </div>
           </div>
         )}
         
