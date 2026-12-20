@@ -298,7 +298,7 @@ export const GanttChart = ({ activities, projects, onEditActivity, showCompleted
 
                     {/* Today marker line */}
                     <div
-                      className="absolute top-0 bottom-0 w-0.5 bg-destructive z-20"
+                      className="absolute top-0 bottom-0 w-0.5 bg-destructive z-20 pointer-events-none"
                       style={{ left: LABEL_WIDTH + todayPosition }}
                     >
                       <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-semibold text-destructive whitespace-nowrap bg-card px-1 rounded">

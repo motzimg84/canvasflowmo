@@ -1,5 +1,3 @@
 # Current tasks
 
-- Implement the five-state, priority-ordered in-progress alarm engine.
-- Apply matching borders, indicators, and translated messages to cards and Gantt bars.
-- Add rule tests and verify the alarm states in the running app.
+All requested tasks are complete. The five-state in-progress alarm engine, exact card and Gantt styling, translated messages, dependency rule, and Today-line interaction fix were verified. All tests pass, and temporary verification data was removed.

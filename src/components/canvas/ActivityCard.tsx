@@ -76,10 +76,17 @@ export const ActivityCard = ({
         alarmState === 'ghost' && 'ghost-warning border-muted-foreground'
       )}
       style={{
-        borderWidth: alarmInfo.color ? 2 : undefined,
-        borderStyle: alarmState === 'pending_closure' ? 'dotted' : alarmState === 'deviation' ? 'dashed' : undefined,
-        borderColor: alarmInfo.color || undefined,
+        borderTopWidth: alarmInfo.color ? 2 : undefined,
+        borderRightWidth: alarmInfo.color ? 2 : undefined,
+        borderBottomWidth: alarmInfo.color ? 2 : undefined,
         borderLeftWidth: '4px',
+        borderTopStyle: alarmState === 'pending_closure' ? 'dotted' : alarmState === 'deviation' ? 'dashed' : undefined,
+        borderRightStyle: alarmState === 'pending_closure' ? 'dotted' : alarmState === 'deviation' ? 'dashed' : undefined,
+        borderBottomStyle: alarmState === 'pending_closure' ? 'dotted' : alarmState === 'deviation' ? 'dashed' : undefined,
+        borderLeftStyle: alarmState === 'pending_closure' ? 'dotted' : alarmState === 'deviation' ? 'dashed' : undefined,
+        borderTopColor: alarmInfo.color || undefined,
+        borderRightColor: alarmInfo.color || undefined,
+        borderBottomColor: alarmInfo.color || undefined,
         borderLeftColor: alarmInfo.color || project?.color || 'hsl(var(--border))',
       }}
     >
