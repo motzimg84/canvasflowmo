@@ -73,6 +73,7 @@ export const ActivityCard = ({
     <Card
       className={cn(
         'group cursor-pointer transition-all hover:shadow-md',
+        alarmState === 'critical' && 'critical-alarm',
         alarmState === 'ghost' && 'ghost-warning border-muted-foreground'
       )}
       style={{

@@ -342,7 +342,10 @@ export const GanttChart = ({ activities, projects, onEditActivity, showCompleted
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <div
-                                  className="gantt-bar absolute rounded-md cursor-pointer transition-all hover:ring-2 hover:ring-primary/50 hover:ring-offset-1"
+                                  className={cn(
+                                    'gantt-bar absolute rounded-md cursor-pointer transition-all hover:ring-2 hover:ring-primary/50 hover:ring-offset-1',
+                                    alarmState === 'critical' && 'critical-alarm'
+                                  )}
                                   data-testid={`gantt-bar-${activity.id}`}
                                   data-alarm-state={alarmState}
                                   style={{
