@@ -162,25 +162,23 @@ All colors MUST be HSL.
 /* CanvasFlow Visual Alarm System */
 @keyframes pulse-glow {
   0%, 100% { 
-    box-shadow: 0 0 5px hsl(var(--critical-alarm-color) / 0.5);
-    border-color: hsl(var(--critical-alarm-color) / 0.5);
+    box-shadow: 0 0 3px 0 color-mix(in srgb, var(--alarm-color) 35%, transparent);
   }
   50% { 
-    box-shadow: 0 0 20px hsl(var(--critical-alarm-color) / 0.9);
-    border-color: hsl(var(--critical-alarm-color));
+    box-shadow: 0 0 16px 3px color-mix(in srgb, var(--alarm-color) 80%, transparent);
   }
 }
 
-.critical-alarm {
-  --critical-alarm-color: 0 72% 51%;
-  animation: pulse-glow 1.5s infinite ease-in-out;
-  border-width: 2px;
+@layer components {
+  .activity-alarm-pulse {
+    animation: pulse-glow 1.5s infinite ease-in-out;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .critical-alarm {
+  .activity-alarm-pulse {
     animation: none;
-    box-shadow: 0 0 10px hsl(var(--critical-alarm-color) / 0.65);
+    box-shadow: 0 0 10px 2px color-mix(in srgb, var(--alarm-color) 65%, transparent);
   }
 }
 

@@ -1,7 +1,7 @@
 // PROJECT: CanvasFlow Pro
 // MODULE: Enhanced Gantt Chart Component with Fullscreen, Mobile, Responsive
 
-import { useMemo, useRef, useEffect, useState, useCallback } from 'react';
+import { useMemo, useRef, useEffect, useState, useCallback, type CSSProperties } from 'react';
 import { Activity } from '@/hooks/useActivities';
 import { Project } from '@/hooks/useProjects';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -344,19 +344,19 @@ export const GanttChart = ({ activities, projects, onEditActivity, showCompleted
                                 <div
                                   className={cn(
                                     'gantt-bar absolute rounded-md cursor-pointer transition-all hover:ring-2 hover:ring-primary/50 hover:ring-offset-1',
-                                    alarmState === 'critical' && 'critical-alarm'
+                                    alarmInfo.color && 'activity-alarm-pulse'
                                   )}
                                   data-testid={`gantt-bar-${activity.id}`}
                                   data-alarm-state={alarmState}
                                   style={{
+                                    '--alarm-color': alarmInfo.color || undefined,
                                     left: LABEL_WIDTH + barLeft,
                                     top: (ROW_HEIGHT - BAR_HEIGHT) / 2,
                                     width: barWidth,
                                     height: BAR_HEIGHT,
                                     backgroundColor: getProjectColor(activity.project_id),
                                     border: alarmInfo.color ? `2px ${alarmState === 'pending_closure' ? 'dotted' : alarmState === 'deviation' ? 'dashed' : 'solid'} ${alarmInfo.color}` : undefined,
-                                    boxShadow: alarmState === 'attention' ? `0 0 0 2px ${alarmInfo.color}44, 0 0 10px ${alarmInfo.color}88` : undefined,
-                                  }}
+                                  } as CSSProperties}
                                   onClick={() => onEditActivity?.(activity)}
                                   role="button"
                                   tabIndex={0}

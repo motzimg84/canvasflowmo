@@ -1,7 +1,7 @@
 // PROJECT: CanvasFlow Pro
 // MODULE: Activity Card Component
 
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Progress } from '@/components/ui/progress';
 import { Activity } from '@/hooks/useActivities';
 import { Project } from '@/hooks/useProjects';
@@ -73,10 +73,11 @@ export const ActivityCard = ({
     <Card
       className={cn(
         'group cursor-pointer transition-all hover:shadow-md',
-        alarmState === 'critical' && 'critical-alarm',
+        alarmInfo.color && 'activity-alarm-pulse',
         alarmState === 'ghost' && 'ghost-warning border-muted-foreground'
       )}
       style={{
+        '--alarm-color': alarmInfo.color || undefined,
         borderTopWidth: alarmInfo.color ? 2 : undefined,
         borderRightWidth: alarmInfo.color ? 2 : undefined,
         borderBottomWidth: alarmInfo.color ? 2 : undefined,
@@ -89,7 +90,7 @@ export const ActivityCard = ({
         borderRightColor: alarmInfo.color || undefined,
         borderBottomColor: alarmInfo.color || undefined,
         borderLeftColor: alarmInfo.color || project?.color || 'hsl(var(--border))',
-      }}
+      } as CSSProperties}
     >
       <CardContent className="p-3">
         <div className="flex items-start justify-between gap-2">
