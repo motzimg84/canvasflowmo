@@ -17,6 +17,8 @@ import { Language, languageNames } from '@/lib/i18n';
 import { LogOut, Layers, Globe, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getRandomAvailableColor } from '@/lib/colors';
 import { sortActivities } from '@/lib/sorting';
+import { DndContext, DragOverlay, MouseSensor, TouchSensor, KeyboardSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import { getActivityDropStatus } from '@/lib/board-drag';
 
 const Dashboard = () => {
   const { signOut, user } = useAuth();
@@ -28,6 +30,12 @@ const Dashboard = () => {
   const [editingActivity, setEditingActivity] = useState<Activity | null>(null);
   const [activeProjectIds, setActiveProjectIds] = useState<Set<string>>(new Set());
   const [showCompleted, setShowCompleted] = useState(false);
+  const [draggedActivity, setDraggedActivity] = useState<Activity | null>(null);
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor),
+  );
   const boardRef = useRef<HTMLDivElement>(null);
   const [boardScroll, setBoardScroll] = useState(0);
   const [boardMaxScroll, setBoardMaxScroll] = useState(0);
@@ -80,6 +88,13 @@ const Dashboard = () => {
 
   const handleMoveActivity = (id: string, status: 'todo' | 'doing' | 'finished') => {
     updateActivity.mutate({ id, status });
+  };
+
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    setDraggedActivity(null);
+    const activity = activities.find(item => item.id === active.id);
+    const status = getActivityDropStatus(activity, over?.id);
+    if (activity && status) handleMoveActivity(activity.id, status);
   };
 
   const handleSaveActivity = (data: { title: string; project_id: string | null; start_date: string; duration_days: number | null; progress: number | null; notes: string | null }) => {
@@ -175,6 +190,7 @@ const Dashboard = () => {
                   <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
+              <DndContext sensors={sensors} onDragStart={({ active }) => setDraggedActivity(activities.find(item => item.id === active.id) || null)} onDragCancel={() => setDraggedActivity(null)} onDragEnd={handleDragEnd}>
               <div ref={boardRef} className="flex gap-4 overflow-x-auto items-stretch hide-scrollbar" data-testid="task-board">
               <CanvasColumn
                 className="min-w-0 shrink-0 basis-[calc((100%-1rem)/2)]"
@@ -212,6 +228,10 @@ const Dashboard = () => {
                 headerAction={<Button variant="outline" size="sm" className="h-7 px-2 text-xs" aria-pressed={showCompleted} title={t.ganttChart} onClick={() => setShowCompleted(prev => !prev)}>{showCompleted ? t.hideCompleted : t.showCompleted}</Button>}
               />
               </div>
+              <DragOverlay>
+                {draggedActivity && <div className="rounded-lg border-2 border-primary bg-card p-3 shadow-lg font-medium">{draggedActivity.title}</div>}
+              </DragOverlay>
+              </DndContext>
             </div>
 
             {/* Gantt */}

@@ -2,6 +2,7 @@
 // MODULE: Activity Card Component
 
 import { useState, type CSSProperties } from 'react';
+import { useDraggable } from '@dnd-kit/core';
 import { Progress } from '@/components/ui/progress';
 import { Activity } from '@/hooks/useActivities';
 import { Project } from '@/hooks/useProjects';
@@ -17,7 +18,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { RichTextDisplay } from '@/components/ui/rich-text-editor';
-import { MoreHorizontal, ArrowRight, Calendar, Clock, AlertTriangle, ChevronDown, ChevronUp, FileText, CheckCircle2, Link2 } from 'lucide-react';
+import { MoreHorizontal, ArrowRight, Calendar, Clock, AlertTriangle, ChevronDown, ChevronUp, FileText, CheckCircle2, Link2, GripVertical } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { calculateActivityAlarm, getActivityAlarmLabel, getActivityAlarmMessage } from '@/lib/activity-utils';
@@ -40,6 +41,7 @@ export const ActivityCard = ({
   onDelete,
 }: ActivityCardProps) => {
   const { t } = useLanguage();
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({ id: activity.id });
   const [notesOpen, setNotesOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const hasNotes = activity.notes && activity.notes !== '<p></p>';
@@ -71,8 +73,10 @@ export const ActivityCard = ({
 
   return (
     <Card
+      ref={setNodeRef}
       className={cn(
         'group cursor-pointer transition-all hover:shadow-md',
+        isDragging && 'opacity-40',
         alarmInfo.color && 'activity-alarm-pulse',
         alarmState === 'ghost' && 'ghost-warning border-muted-foreground'
       )}
@@ -94,6 +98,17 @@ export const ActivityCard = ({
     >
       <CardContent className="p-3">
         <div className="flex items-start justify-between gap-2">
+          <button
+            ref={setActivatorNodeRef}
+            {...attributes}
+            {...listeners}
+            aria-label={`${t.dragActivity}: ${activity.title}`}
+            title={t.dragActivity}
+            className="shrink-0 rounded p-1 text-muted-foreground cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            style={{ touchAction: 'none' }}
+          >
+            <GripVertical className="h-4 w-4" />
+          </button>
           <div className="flex-1 min-w-0">
             <h4 className="font-medium text-sm truncate">{activity.title}</h4>
             {project && (

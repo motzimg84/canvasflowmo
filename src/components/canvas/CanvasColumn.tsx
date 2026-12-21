@@ -7,6 +7,7 @@ import { ActivityCard } from './ActivityCard';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useDroppable } from '@dnd-kit/core';
 
 interface CanvasColumnProps {
   title: string;
@@ -35,6 +36,7 @@ export const CanvasColumn = ({
   className,
   headerAction,
 }: CanvasColumnProps) => {
+  const { setNodeRef, isOver } = useDroppable({ id: status });
   const getProjectForActivity = (activity: Activity) => {
     return projects.find(p => p.id === activity.project_id);
   };
@@ -46,10 +48,11 @@ export const CanvasColumn = ({
   };
 
   return (
-    <div data-testid={`board-column-${status}`} className={cn(
+    <div ref={setNodeRef} data-testid={`board-column-${status}`} className={cn(
       'flex flex-col bg-card rounded-lg border shadow-sm overflow-hidden',
       statusColors[status],
       'border-t-4',
+      isOver && 'ring-2 ring-primary bg-primary/5',
       className
     )}>
       <div className="flex items-center justify-between p-4 border-b">

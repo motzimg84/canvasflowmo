@@ -28,6 +28,7 @@ export interface Translations {
   hideCompleted: string;
   completedAt: string;
   boardScroll: string;
+  dragActivity: string;
   previousColumns: string;
   nextColumns: string;
   
@@ -138,6 +139,7 @@ export const translations: Record<Language, Translations> = {
     hideCompleted: "Hide",
     completedAt: "Completed on",
     boardScroll: "Scroll task columns",
+    dragActivity: "Drag activity to another column",
     previousColumns: "Previous columns",
     nextColumns: "Next columns",
     addProject: "New Project",
@@ -232,6 +234,7 @@ export const translations: Record<Language, Translations> = {
     hideCompleted: "No Visualizar",
     completedAt: "Finalizado el",
     boardScroll: "Desplazar columnas de actividades",
+    dragActivity: "Arrastrar actividad a otra columna",
     previousColumns: "Columnas anteriores",
     nextColumns: "Columnas siguientes",
     addProject: "Nuevo Proyecto",
@@ -326,6 +329,7 @@ export const translations: Record<Language, Translations> = {
     hideCompleted: "Ausblenden",
     completedAt: "Abgeschlossen am",
     boardScroll: "Aufgabenspalten scrollen",
+    dragActivity: "Aufgabe in eine andere Spalte ziehen",
     previousColumns: "Vorherige Spalten",
     nextColumns: "Nächste Spalten",
     addProject: "Neues Projekt",
@@ -420,6 +424,7 @@ export const translations: Record<Language, Translations> = {
     hideCompleted: "Masquer",
     completedAt: "Terminé le",
     boardScroll: "Faire défiler les colonnes",
+    dragActivity: "Déplacer une activité vers une autre colonne",
     previousColumns: "Colonnes précédentes",
     nextColumns: "Colonnes suivantes",
     addProject: "Nouveau Projet",
@@ -514,6 +519,7 @@ export const translations: Record<Language, Translations> = {
     hideCompleted: "Nascondi",
     completedAt: "Completato il",
     boardScroll: "Scorri le colonne delle attività",
+    dragActivity: "Trascina attività in un’altra colonna",
     previousColumns: "Colonne precedenti",
     nextColumns: "Colonne successive",
     addProject: "Nuovo Progetto",
